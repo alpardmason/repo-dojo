@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repo Dojo"
+  short_description: "Build staged learning tracks for local repositories"
+  default_prompt: "Use $repo-dojo to initialize a staged learning track for the project in the current directory. Inspect read-only and show the proposed Stage 0 roadmap before writing files."
