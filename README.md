@@ -22,6 +22,8 @@ Target depths range from L0 Scout through L3 Contributor-ready, with L4 treated 
 ## What the skill does
 
 - Initializes one persistent learning track for one existing local checkout.
+- Creates its dedicated learning root inside the project, defaulting to `<project-root>/.repo-dojo/`.
+- Confines Repo Dojo-managed files, logs, caches, and temporary outputs to that directory.
 - Proposes a roadmap before writing any learning files.
 - Generates only explicitly requested stages or artifacts.
 - Produces detached tutorials, labs, checkpoints, notes, articles, and contribution-oriented outputs when useful.

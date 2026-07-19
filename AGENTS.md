@@ -4,7 +4,7 @@
 
 Repo Dojo version one is implemented in this development repository. Runtime skill files live at the repository root and under `agents/` and `references/`; development-only design evidence lives under `design/`. Do not load `design/` during normal skill execution, and do not place copies of studied open-source repositories here.
 
-The final design defense passed on 2026-07-17 under explicit implementation approval. Continue implementation and verification within the accepted version-one contract. Return to design only if implementation exposes a material gap.
+The final design defense passed on 2026-07-17 under explicit implementation approval. A revised in-project learning-root contract passed its transition defense on 2026-07-19 and is implemented. Continue implementation and verification within the accepted contract. Return to design only if implementation exposes a material gap.
 
 ## Tech stack and environment
 
@@ -14,7 +14,7 @@ The final design defense passed on 2026-07-17 under explicit implementation appr
 - Development evidence: Markdown documents under `design/`.
 - Repository-facing documentation: `README.md` and MIT `LICENSE`; exclude both from the installed runtime copy.
 - Installed runtime location: `/Users/mason/.codex/skills/repo-dojo`.
-- Studied repositories remain external to this directory and are read-only inputs.
+- Studied repositories remain external to this directory; only their confirmed in-project learning roots are writable during Repo Dojo operations.
 
 ## Durable decisions
 
@@ -22,7 +22,8 @@ The final design defense passed on 2026-07-17 under explicit implementation appr
 - Activate only for explicit invocation or explicit staged or durable learning intent.
 - Ask one short routing question for ambiguous repository-learning intent.
 - Use one existing local checkout and one project per learning track.
-- Keep learning artifacts outside the studied source repository in a user-selected folder.
+- Create the learning root directly under the resolved project root, defaulting to `.repo-dojo/`.
+- Confine all Repo Dojo-managed writes to that learning root; keep every other project path read-only.
 - Persist learning state in the learning tree's local `AGENTS.md` files.
 - Generate only explicitly requested stages or artifacts.
 - Permit at most one primary write operation per invocation.
@@ -34,7 +35,28 @@ The final design defense passed on 2026-07-17 under explicit implementation appr
 - Never load development-only `design/` files during normal skill execution.
 - Keep repository documentation in the development repository while installing only runtime files.
 
+### 2026-07-19 in-project learning boundary
+
+- **Decision:** Put each learning root directly under its resolved project root, defaulting to `.repo-dojo/`, and allow Repo Dojo-managed writes only beneath that directory.
+- **Context:** The original sibling-folder model kept the source checkout untouched but separated learning material from the project it explains. “No pollution” now means one isolated in-project directory rather than an out-of-project workspace.
+- **Alternatives considered:** keep the sibling `<repository-name>-learning/` model; use a shared parent-level `learning/` collection; or scatter stage files beside source directories.
+- **Rationale:** A single direct-child directory keeps learning and source co-located, gives deletion and review one clear boundary, preserves the existing root/project/stage hierarchy, and avoids modifying `.gitignore` or other project files.
+
 ## Common errors and pitfalls
+
+### Learning files escape the in-project root
+
+- **Symptom:** Repo Dojo creates a sibling learning folder, edits `.gitignore`, or writes generated files, caches, logs, or temporary outputs elsewhere in the studied project.
+- **Root cause:** Interpreting “no pollution” as “outside the repository” instead of “one dedicated directory inside the project root.”
+- **Fix:** Move or regenerate only the affected Repo Dojo-owned artifacts under the confirmed direct-child learning root; preserve learner-owned content and do not silently delete the old location.
+- **Prevention:** Default to `<project-root>/.repo-dojo/`, resolve existing ancestors, reject symlink escapes, validate every write target against the confirmed root, and require separate authorization when a lab cannot remain confined.
+
+### Learning-root files look like source drift
+
+- **Symptom:** Generating or editing learning artifacts triggers a baseline-drift warning even though source content and the recorded commit are unchanged.
+- **Root cause:** The in-project learning directory was included in the working-tree comparison.
+- **Fix:** Reassess drift while excluding the confirmed learning-root path.
+- **Prevention:** Record the learning-root path in local state and exclude it from source working-tree drift checks.
 
 ### Studied source appears inside this repository
 
@@ -94,7 +116,7 @@ The final design defense passed on 2026-07-17 under explicit implementation appr
 
 ## Final defense status
 
-The final design defense reported PASS on 2026-07-17. Evidence covered coherent triggers, deterministic routing, durable resumption, evidence-safe pedagogy, source-baseline handling, authorization boundaries, progressive disclosure, an implementable package plan, and isolated forward testing.
+The final design defense reported PASS on 2026-07-17. The in-project learning-root revision reported PASS on 2026-07-19 after adding direct-child placement, write confinement, Git visibility, drift exclusion, and validation scenarios. Evidence covered coherent triggers, deterministic routing, durable resumption, evidence-safe pedagogy, source-baseline handling, authorization boundaries, progressive disclosure, an implementable package plan, and isolated forward testing.
 
 Do not rerun the defense for routine version-one implementation work. If a material gap requires revising the contract, persist the design change and require renewed implementation approval before transitioning back.
 
@@ -124,6 +146,16 @@ Verified on 2026-07-17:
 - clean runtime copy installed at `/Users/mason/.codex/skills/repo-dojo`;
 - installed copy contains exactly six runtime files and excludes development documentation; and
 - official validator run against the installed location: pass.
+
+Verified on 2026-07-19:
+
+- development and installed skill validation: pass;
+- `SKILL.md`: 222 lines;
+- new initialization proposal targets `<project-root>/.repo-dojo/` and performs no proposal-phase writes;
+- runtime files contain no remaining parent-level or sibling learning-root rule;
+- all Markdown links resolve and fences are balanced;
+- installed copy contains exactly the six runtime files and matches their development sources; and
+- disposable forward-test fixture removed after validation.
 
 After changing or moving design documents:
 

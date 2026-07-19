@@ -199,7 +199,7 @@ Before editing an existing artifact, read its ownership and current contents. As
 Use a structure like this, creating only needed paths:
 
 ```text
-<learning-root>/
+<project-root>/.repo-dojo/      # confirmed learning root
 ├── AGENTS.md
 ├── README.md
 └── <project>/
@@ -230,7 +230,7 @@ Before accepting any artifact, verify:
 4. Prerequisites are linked without duplication.
 5. Structure is proportional; no empty headings, fixed word counts, decorative diagrams, or boilerplate.
 6. Learner-owned evidence is protected and never invented.
-7. Labs state execution mode, authority, troubleshooting, verification, cleanup, and deferred evidence.
+7. Labs state execution mode, authority, troubleshooting, verification, cleanup, deferred evidence, and how all generated outputs, logs, caches, and temporary files remain inside the learning root; otherwise they name the exact separately authorized paths.
 8. Checkpoints test understanding beyond verbatim repetition and keep solutions separate.
 9. Outputs declare audience, ownership, evidence, uncertainty, and publication state.
 10. Relative links resolve and the next action is explicit.

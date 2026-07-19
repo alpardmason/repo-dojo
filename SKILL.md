@@ -5,13 +5,14 @@ description: Create and resume staged, persistent learning tracks for one existi
 
 # Repo Dojo
 
-Coordinate a user-controlled learning workspace for one local project. Generate detached, progressive manuals and preserve learning state outside the studied source repository.
+Coordinate a user-controlled learning workspace for one local project. Generate progressive manuals and preserve learning state inside one dedicated directory under the project root.
 
 ## Preserve the core boundaries
 
 - Accept one existing local checkout and one project boundary per track.
-- Treat the studied checkout as read-only during learning operations.
-- Write only inside the user-selected learning root by default.
+- Place the learning root directly under the resolved project root, defaulting to `.repo-dojo/`.
+- Treat every project path outside the confirmed learning root as read-only during learning operations.
+- Confine every Repo Dojo-managed write to the confirmed learning root.
 - Never clone, fetch, switch revisions, initialize submodules, install dependencies, run labs, spend money, modify source, publish, or perform Git or external actions implicitly.
 - Generate only the explicitly requested stage or artifacts.
 - Perform at most one primary write operation per invocation.
@@ -38,9 +39,11 @@ For a one-off explanation, debugging, implementation, review, or contribution-ex
 2. If only a remote URL is supplied, request a user-obtained local path and stop. Do not clone it.
 3. If several repositories or materially different monorepo boundaries are possible, ask the user to choose one and stop.
 4. Read applicable repository instructions before inspecting source.
-5. Match an existing track by its recorded source path and project boundary, not by directory name alone.
+5. Resolve the confirmed direct-child learning root, defaulting to `<project-root>/.repo-dojo/`, and match an existing track by its recorded source path and project boundary, not by directory name alone.
 6. If an operation requires a track and none exists, recommend initialization and stop.
 7. If several tracks match, ask the user to choose one and stop.
+
+Do not search parent directories for a writable learning root. An explicitly selected legacy external track may be read for status only; require a separate authorized migration before further writes.
 
 Do not silently assign a goal, interest, output, or target depth. Record missing optional choices as `provisional`.
 
@@ -94,7 +97,7 @@ Apply these gates in order. Stop at the first unresolved gate:
 6. **Capability:** explicit execution mode and evidence ceiling when runtime support is missing.
 7. **Authorization:** exact write scope and separate authority for execution or external actions.
 
-Before source-grounded generation, compare the recorded baseline with the current checkout. If it changed, route to a read-only refresh proposal and stop before writing the requested artifact.
+Before source-grounded generation, compare the recorded baseline with the current checkout while excluding the confirmed learning-root path from working-tree drift. If the source changed, route to a read-only refresh proposal and stop before writing the requested artifact.
 
 ## Initialize learning
 
@@ -105,7 +108,7 @@ Split initialization into proposal and write phases.
 1. Inspect only bounded orientation evidence: repository instructions, root documentation, contribution and policy files, manifests as text, public entrypoints, examples, test and benchmark organization, source baseline, relevant working-tree state, and local runtime capabilities.
 2. Ask only questions whose answers materially change the roadmap, project boundary, target depth, selected path, or write location. Let the user defer optional choices.
 3. Recommend a target depth only when requested; explain the evidence and alternatives, then require confirmation.
-4. Propose the learning root outside the source checkout, one project track, source baseline, golden path or static track, stage plan, conditional artifacts, explicit non-goals, and the minimum Stage 0 write set.
+4. Propose a new direct-child learning root, defaulting to `<project-root>/.repo-dojo/`, one project track, source baseline, golden path or static track, stage plan, conditional artifacts, explicit non-goals, and the minimum Stage 0 write set. State that no other project path will be written and that the root may appear in the enclosing checkout's Git status.
 5. State that no learning files have been written.
 6. Stop for confirmation.
 
@@ -195,7 +198,7 @@ Do not edit source, create branches or commits, contact maintainers, open issues
 When the user explicitly requests execution of a generated lab:
 
 1. Reread the lab's environment, safety, cost, cleanup, and capability contract.
-2. Treat the request as authority only for its bounded actions; obtain additional authority where required.
+2. Configure generated outputs, logs, caches, and temporary files under the confirmed learning root. If the workflow cannot remain confined, identify the exact additional paths and obtain separate authority before execution.
 3. Record tool-produced observations as verified agent-assisted evidence.
 4. Never invent learner observation or mark learner completion automatically.
 5. Update Repo Dojo state only when the user explicitly requests progress recording.
@@ -204,15 +207,16 @@ When the user explicitly requests execution of a generated lab:
 
 For every write operation:
 
-1. Resolve the exact learning root, project track, baseline, write set, and protected learner paths.
-2. Read existing destinations before editing.
-3. Refuse silent overwrite of learner-owned content; ask or choose a new file.
-4. Create only directories needed by this operation.
-5. Generate substantive content before state summaries.
-6. Validate source anchors, prerequisite links, ownership, evidence labels, execution mode, and relative links.
-7. Update stage-local state after artifacts validate.
-8. Update project and root navigation last.
-9. Report created and updated files, incomplete validation, and the next explicit action.
-10. Stop.
+1. Resolve the exact project root, direct-child learning root, project track, baseline, write set, and protected learner paths.
+2. Resolve existing path ancestors, reject learning-root or destination symlink escapes, and verify every destination remains inside the confirmed root.
+3. Read existing destinations before editing.
+4. Refuse silent overwrite of learner-owned content; ask or choose a new file.
+5. Create only directories needed by this operation.
+6. Generate substantive content before state summaries.
+7. Validate source anchors, prerequisite links, ownership, evidence labels, execution mode, and relative links.
+8. Update stage-local state after artifacts validate.
+9. Update project and root navigation last.
+10. Report created and updated files, incomplete validation, and the next explicit action.
+11. Stop.
 
 If generation fails, leave the last valid state summary unchanged where possible, preserve pre-existing and learner-owned files, identify partial files, avoid claiming generation success, and recommend one bounded recovery action.

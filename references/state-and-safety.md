@@ -16,13 +16,17 @@ Use this reference for initialization, every write, resumption, baseline checks,
 
 ## Workspace boundary
 
-Require one user-selected learning root outside the studied source checkout. For a standalone project, propose a sibling `<repository-name>-learning/` folder or ask for a root before writing. Do not silently place learning files inside source.
+Resolve one project root: the repository root for an ordinary project or the explicitly selected subproject root for a monorepo track. Require one new learning root directly beneath it. Propose `<project-root>/.repo-dojo/` by default; allow another unused direct-child name when the user selects it during initialization.
+
+Create the root only after the user confirms the proposal. Require the path to be absent or already be a matching Repo Dojo root; never repurpose an unrelated directory. Resolve the project root and every existing destination ancestor before writing. Refuse a learning-root symlink or any destination that escapes the confirmed root after symlink resolution.
 
 Use one project per track. Record one project boundary, local source path, source baseline, target depth, and stage graph. For a monorepo, require one explicit subproject boundary when several materially different choices exist.
 
 Cross-project outputs may read explicitly named tracks, but must not merge their baselines, glossaries, completion states, or operational status.
 
-Treat the learning tree as the default write scope and the source checkout as read-only. Use links to source paths and symbols rather than copying source files.
+Treat the learning tree as the only Repo Dojo write scope and every other project path as read-only. Keep generated artifacts, learner templates, state, logs, caches, and temporary outputs inside it. Do not edit project `AGENTS.md`, `.gitignore`, manifests, source files, or other metadata. Use links to source paths and symbols rather than copying source files.
+
+Disclose that the in-project learning root may appear as untracked or modified content in the enclosing checkout. Do not search parent directories for a writable root. An explicitly selected legacy external track may be inspected for status, but do not relocate it or write to it without a separate authorized migration workflow.
 
 ## State hierarchy
 
@@ -33,7 +37,7 @@ Use files, not chat history, as the source of truth. Read the nearest applicable
 Preserve only workspace-wide rules:
 
 - purpose and boundary of the learning root;
-- source-read-only rule;
+- absolute learning-root path and source-read-only-outside-root rule;
 - learner-owned file protection;
 - evidence-label definitions;
 - manual one-operation and stage-generation policy;
@@ -50,6 +54,7 @@ Preserve:
 ```text
 Project boundary: <repository or monorepo subproject>
 Source path: <absolute local path>
+Learning root: <absolute direct-child path>
 Recorded baseline: <commit or immutable revision>
 Recorded branch or revision label: <value or detached>
 Working-tree note: <clean, relevant changes, or unknown>
@@ -116,10 +121,11 @@ Use ownership rules:
 During orientation, record:
 
 - absolute source path;
+- absolute direct-child learning-root path;
 - explicit project boundary;
 - branch or revision label;
 - full commit or other immutable revision;
-- relevant working-tree state;
+- relevant working-tree state outside the learning root;
 - declared but absent submodules or generated source;
 - source-documentation discrepancies that affect anchors; and
 - timestamp only when it helps interpret volatile external evidence.
@@ -128,11 +134,11 @@ Read repository instructions before source inspection. Validate important docume
 
 Match a track by recorded source path and boundary. Do not assume a similarly named directory is the intended track.
 
-Before every source-grounded write, compare current checkout state with the recorded baseline. For status-only requests, report drift without writing.
+Before every source-grounded write, compare current checkout state with the recorded baseline. Exclude the confirmed learning-root path from working-tree comparisons so Repo Dojo does not classify its own files as source drift. For status-only requests, report source drift without writing.
 
 ## Baseline drift
 
-When the baseline differs, stop the requested generation and present a read-only proposal.
+When the commit or source content outside the learning root differs, stop the requested generation and present a read-only proposal.
 
 Identify affected referenced paths or symbols when feasible. Distinguish:
 
@@ -164,16 +170,17 @@ Apply only one confirmed baseline choice per invocation and stop before later-st
 
 For each write:
 
-1. Resolve the learning root, project, stage, baseline, exact write set, and protected learner paths.
-2. Read every existing destination before editing.
-3. Create only directories required for this operation.
-4. Generate substantive artifact content before changing state.
-5. Validate current source anchors, direct prerequisite links, evidence labels, ownership, execution mode, and relative links.
-6. Update stage-local `AGENTS.md` only after its artifacts validate.
-7. Update project `AGENTS.md` and `README.md` after stage state.
-8. Update learning-root navigation only when its project index changed.
-9. Report created and updated files, validation limits, and the next explicit action.
-10. Stop after one primary write operation.
+1. Resolve the project root, direct-child learning root, project, stage, baseline, exact write set, and protected learner paths.
+2. Resolve existing ancestors, refuse symlink escapes, and prove that every destination is contained by the learning root.
+3. Read every existing destination before editing.
+4. Create only directories required for this operation.
+5. Generate substantive artifact content before changing state.
+6. Validate current source anchors, direct prerequisite links, evidence labels, ownership, execution mode, and relative links.
+7. Update stage-local `AGENTS.md` only after its artifacts validate.
+8. Update project `AGENTS.md` and `README.md` after stage state.
+9. Update learning-root navigation only when its project index changed.
+10. Report created and updated files, validation limits, and the next explicit action.
+11. Stop after one primary write operation.
 
 If interrupted or failed:
 
@@ -208,9 +215,11 @@ Record uninitialized submodules or missing generated sources as source-coverage 
 
 Inspect command help and setup state before costly actions. Keep credentials and secrets outside generated examples and learner artifacts. Require explicit cost and access decisions for external environments.
 
+For an authorized lab, configure generated outputs, logs, caches, and temporary directories beneath the learning root. If a tool necessarily writes elsewhere, identify the exact additional paths and obtain separate authority before running it. Lab execution authority alone does not waive workspace confinement.
+
 ## Git and external actions
 
-Let the user decide whether the learning root uses Git. Never initialize Git, create or switch branches, create worktrees, commit, push, create remotes, or rewrite history implicitly.
+Let the user decide whether the learning root is ignored, tracked by the enclosing checkout, or separately versioned. Never edit ignore files, initialize Git, create or switch branches, create worktrees, commit, push, create remotes, or rewrite history implicitly.
 
 Learning approval does not authorize source-repository Git mutations.
 
@@ -228,6 +237,7 @@ Contribution preparation may write only a learning-local dossier. Require separa
 - **Ambiguous trigger:** ask the exact routing question and stop.
 - **Remote URL only:** request an existing local path and stop.
 - **Several projects or boundaries:** request one selection and stop.
+- **Legacy external track before a write:** report the location and require a separately authorized migration or a new in-project track.
 - **Initialization proposal:** show the proposed roadmap and write set, then stop for confirmation.
 - **Confirmed initialization:** write only Stage 0 and root/project state, then stop.
 - **Stage or artifact generation:** generate one selected scope, update state last, then stop.
